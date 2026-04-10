@@ -1,0 +1,14 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+
+# Temp/test folders created during development
+remote_space/
+tmp_test/
+test_env/
+
+# Environment files
+.env
+*.env
