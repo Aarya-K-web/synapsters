@@ -1,0 +1,76 @@
+name: meeting-notes-env
+version: "1.0.0"
+description: >
+  An OpenEnv environment that trains and evaluates AI agents on real-world
+  meeting notes workflows: extracting action items, summarizing discussions,
+  and drafting professional follow-up emails.
+
+tags:
+  - openenv
+  - nlp
+  - productivity
+  - meeting-notes
+  - real-world
+
+author: "meeting-notes-env"
+
+tasks:
+  - name: action_item_extraction
+    difficulty: easy
+    description: >
+      Given a raw meeting transcript, extract every action item as a
+      structured list of {owner, task, deadline}. Grader scores owner
+      accuracy, task coverage, deadline match, and penalises hallucinations.
+    max_steps: 3
+    reward_range: [0.0, 1.0]
+
+  - name: meeting_summarization
+    difficulty: medium
+    description: >
+      Produce a structured meeting summary containing a 1-2 sentence TL;DR,
+      a list of concrete decisions, and a list of topics discussed.
+      Grader uses token-overlap F1 and list-coverage metrics.
+    max_steps: 3
+    reward_range: [0.0, 1.0]
+
+  - name: followup_email_draft
+    difficulty: hard
+    description: >
+      Draft a professional follow-up email to all meeting attendees.
+      Must include a specific subject, all action items with owners and
+      deadlines, key decisions, and maintain professional tone within
+      50-300 words. Multi-factor grader scores each dimension independently.
+    max_steps: 3
+    reward_range: [0.0, 1.0]
+
+observation_space:
+  type: object
+  fields:
+    transcript: "Full meeting transcript text"
+    task_name: "Active task identifier"
+    step: "Current step number"
+    last_reward: "Reward from previous step"
+    feedback: "Grader feedback from previous step"
+    gold_summary: "Reference summary (only provided in followup_email_draft)"
+
+action_space:
+  type: object
+  fields:
+    action_items: "List of {owner, task, deadline} objects (task 1)"
+    tldr: "One-sentence summary string (task 2)"
+    decisions: "List of decision strings (task 2)"
+    topics: "List of topic strings (task 2)"
+    subject: "Email subject line string (task 3)"
+    body: "Email body string (task 3)"
+
+endpoints:
+  reset: "POST /reset"
+  step:  "POST /step"
+  state: "GET  /state"
+  health: "GET /health"
+
+runtime:
+  language: python
+  python_version: "3.11"
+  framework: fastapi
+  port: 7860
